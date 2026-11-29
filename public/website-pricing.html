@@ -121,80 +121,81 @@
       z-index: 1;
     }
 
-    .snowfall {
-      position: fixed;
+    .new-year-decoration {
+      position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 999;
       overflow: hidden;
+      z-index: 0;
     }
 
-    .snowflake {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      background: white;
-      border-radius: 50%;
-      opacity: 0.8;
-      animation: snowfall linear infinite;
-    }
-
-    @keyframes snowfall {
-      0% {
-        transform: translateY(-100vh) translateX(0);
-        opacity: 0;
-      }
-      10% {
-        opacity: 0.8;
-      }
-      90% {
-        opacity: 0.8;
-      }
-      100% {
-        transform: translateY(100vh) translateX(100px);
-        opacity: 0;
-      }
-    }
-
-    .garland {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 60px;
-      background: linear-gradient(90deg, #dc2626 0%, #16a34a 25%, #2563eb 50%, #dc2626 75%, #16a34a 100%);
-      z-index: 998;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-
-    .garland::before {
+    .new-year-decoration::before {
       content: '';
       position: absolute;
-      top: 50%;
-      left: 0;
+      top: -50%;
+      right: -50%;
       width: 100%;
-      height: 2px;
-      background: rgba(255,255,255,0.3);
-      transform: translateY(-50%);
+      height: 100%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
     }
 
-    .garland-light {
+    .new-year-decoration::after {
+      content: '';
       position: absolute;
-      width: 8px;
-      height: 8px;
-      background: #fbbf24;
-      border-radius: 50%;
-      top: 50%;
-      transform: translateY(-50%);
-      animation: twinkle 1.5s ease-in-out infinite;
+      bottom: -30%;
+      left: -30%;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.08) 0%, transparent 70%);
+      animation: pulse 5s ease-in-out infinite reverse;
     }
 
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.3; transform: translateY(-50%) scale(1); }
-      50% { opacity: 1; transform: translateY(-50%) scale(1.2); }
+    .new-year-snow {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+      50% { transform: translateY(-20px) translateX(10px); opacity: 0.8; }
+    }
+
+    .new-year-gift {
+      position: absolute;
+      font-size: 32px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .new-year-star {
+      position: absolute;
+      font-size: 24px;
+      color: #fbbf24;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    .new-year-bell {
+      position: absolute;
+      font-size: 28px;
+      animation: swing 3s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    @keyframes swing {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
     }
 
     .christmas-tree {
@@ -717,61 +718,6 @@
   </style>
 </head>
 <body>
-  <div class="garland">
-    <div class="garland-light" style="left: 5%;"></div>
-    <div class="garland-light" style="left: 15%; animation-delay: 0.2s;"></div>
-    <div class="garland-light" style="left: 25%; animation-delay: 0.4s;"></div>
-    <div class="garland-light" style="left: 35%; animation-delay: 0.6s;"></div>
-    <div class="garland-light" style="left: 45%; animation-delay: 0.8s;"></div>
-    <div class="garland-light" style="left: 55%; animation-delay: 1s;"></div>
-    <div class="garland-light" style="left: 65%; animation-delay: 1.2s;"></div>
-    <div class="garland-light" style="left: 75%; animation-delay: 1.4s;"></div>
-    <div class="garland-light" style="left: 85%; animation-delay: 1.6s;"></div>
-    <div class="garland-light" style="left: 95%; animation-delay: 1.8s;"></div>
-  </div>
-
-  <div class="snowfall">
-    <div class="snowflake" style="left: 10%; animation-duration: 8s; animation-delay: 0s;"></div>
-    <div class="snowflake" style="left: 20%; animation-duration: 10s; animation-delay: 1s;"></div>
-    <div class="snowflake" style="left: 30%; animation-duration: 12s; animation-delay: 2s;"></div>
-    <div class="snowflake" style="left: 40%; animation-duration: 9s; animation-delay: 3s;"></div>
-    <div class="snowflake" style="left: 50%; animation-duration: 11s; animation-delay: 4s;"></div>
-    <div class="snowflake" style="left: 60%; animation-duration: 8s; animation-delay: 5s;"></div>
-    <div class="snowflake" style="left: 70%; animation-duration: 10s; animation-delay: 6s;"></div>
-    <div class="snowflake" style="left: 80%; animation-duration: 12s; animation-delay: 7s;"></div>
-    <div class="snowflake" style="left: 90%; animation-duration: 9s; animation-delay: 8s;"></div>
-    <div class="snowflake" style="left: 15%; animation-duration: 11s; animation-delay: 9s;"></div>
-    <div class="snowflake" style="left: 25%; animation-duration: 8s; animation-delay: 10s;"></div>
-    <div class="snowflake" style="left: 35%; animation-duration: 10s; animation-delay: 11s;"></div>
-    <div class="snowflake" style="left: 45%; animation-duration: 12s; animation-delay: 12s;"></div>
-    <div class="snowflake" style="left: 55%; animation-duration: 9s; animation-delay: 13s;"></div>
-    <div class="snowflake" style="left: 65%; animation-duration: 11s; animation-delay: 14s;"></div>
-    <div class="snowflake" style="left: 75%; animation-duration: 8s; animation-delay: 15s;"></div>
-    <div class="snowflake" style="left: 85%; animation-duration: 10s; animation-delay: 16s;"></div>
-    <div class="snowflake" style="left: 95%; animation-duration: 12s; animation-delay: 17s;"></div>
-    <div class="snowflake" style="left: 5%; animation-duration: 9s; animation-delay: 18s;"></div>
-    <div class="snowflake" style="left: 18%; animation-duration: 11s; animation-delay: 19s;"></div>
-  </div>
-
-  <div class="christmas-tree">
-    <div class="tree-star">⭐</div>
-    <div class="tree-layer tree-layer-1"></div>
-    <div class="tree-layer tree-layer-2"></div>
-    <div class="tree-layer tree-layer-3"></div>
-    <div class="tree-decoration red" style="top: 30px; left: 30px;"></div>
-    <div class="tree-decoration blue" style="top: 40px; right: 25px; animation-delay: 0.3s;"></div>
-    <div class="tree-decoration gold" style="top: 50px; left: 50px; animation-delay: 0.6s;"></div>
-    <div class="tree-decoration red" style="top: 60px; right: 35px; animation-delay: 0.9s;"></div>
-    <div class="tree-decoration blue" style="top: 70px; left: 40px; animation-delay: 1.2s;"></div>
-    <div class="tree-decoration gold" style="top: 80px; right: 45px; animation-delay: 1.5s;"></div>
-    <div class="tree-decoration red" style="top: 90px; left: 55px; animation-delay: 1.8s;"></div>
-    <div class="tree-decoration blue" style="top: 100px; right: 30px; animation-delay: 2.1s;"></div>
-    <div class="tree-decoration gold" style="top: 110px; left: 35px; animation-delay: 2.4s;"></div>
-    <div class="tree-decoration red" style="top: 120px; right: 40px; animation-delay: 2.7s;"></div>
-    <div class="tree-decoration blue" style="top: 130px; left: 45px; animation-delay: 3s;"></div>
-    <div class="tree-decoration gold" style="top: 140px; right: 35px; animation-delay: 3.3s;"></div>
-  </div>
-
   <header class="header">
     <div class="logo">bloknot<span style="color: #22c55e;">.complex</span></div>
   </header>
@@ -781,7 +727,23 @@
     <p class="subtitle">Профессиональное создание сайта под ключ</p>
 
     <div class="new-year-banner">
-      <h2 class="new-year-title">🎄 С Новым Годом! 🎄</h2>
+      <div class="new-year-decoration">
+        <div class="new-year-snow" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="new-year-snow" style="top: 30%; left: 25%; animation-delay: 1s;"></div>
+        <div class="new-year-snow" style="top: 40%; left: 40%; animation-delay: 2s;"></div>
+        <div class="new-year-snow" style="top: 25%; left: 60%; animation-delay: 3s;"></div>
+        <div class="new-year-snow" style="top: 35%; left: 75%; animation-delay: 4s;"></div>
+        <div class="new-year-snow" style="top: 45%; left: 90%; animation-delay: 5s;"></div>
+        <div class="new-year-gift" style="top: 15%; right: 10%;">🎁</div>
+        <div class="new-year-gift" style="top: 25%; right: 20%; animation-delay: 0.5s;">🎄</div>
+        <div class="new-year-gift" style="top: 35%; right: 30%; animation-delay: 1s;">⭐</div>
+        <div class="new-year-bell" style="top: 20%; left: 15%;">🔔</div>
+        <div class="new-year-bell" style="top: 30%; left: 25%; animation-delay: 0.7s;">🔔</div>
+        <div class="new-year-star" style="top: 10%; left: 50%;">✨</div>
+        <div class="new-year-star" style="top: 15%; right: 40%; animation-delay: 1s;">✨</div>
+        <div class="new-year-star" style="top: 20%; left: 70%; animation-delay: 2s;">✨</div>
+      </div>
+      <h2 class="new-year-title">🎄 Новогоднее чудо — скидка 45% 🎄</h2>
       <p class="new-year-subtitle">Специальные предложения на все тарифы!</p>
     </div>
 
@@ -1478,7 +1440,11 @@
       'promo10': 10,
       'promo15': 15,
       'promo20': 20,
-      'vip45': 45
+      'vip45': {
+        'base': 45,
+        'standard': 45,
+        'extra': 45
+      }
     };
 
     const prices = {
@@ -1539,7 +1505,11 @@
       const messageEl = document.getElementById('modalPromoMessage');
       
       if (code && promoCodes[code]) {
-        discount = promoCodes[code];
+        if (typeof promoCodes[code] === 'object') {
+          discount = promoCodes[code][selectedPlan] || 0;
+        } else {
+          discount = promoCodes[code];
+        }
         const finalAmount = Math.round(selectedAmount * (1 - discount / 100));
         document.getElementById('modalPrice').textContent = finalAmount.toLocaleString('ru-RU') + '₽';
         messageEl.textContent = `Скидка ${discount}% применена`;
