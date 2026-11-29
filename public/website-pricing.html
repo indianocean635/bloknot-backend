@@ -61,17 +61,17 @@
       margin-bottom: 40px;
     }
 
-    .black-friday-banner {
-      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff6b35 100%);
+    .new-year-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #1e3a8a 100%);
       border-radius: 20px;
       padding: 40px;
       margin-bottom: 60px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(255, 107, 53, 0.3);
+      box-shadow: 0 20px 60px rgba(30, 58, 138, 0.3);
     }
 
-    .black-friday-banner::before {
+    .new-year-banner::before {
       content: '';
       position: absolute;
       top: -50%;
@@ -87,7 +87,7 @@
       50% { transform: scale(1.1); opacity: 0.8; }
     }
 
-    .black-friday-title {
+    .new-year-title {
       font-size: 48px;
       font-weight: 800;
       color: #ffffff;
@@ -99,7 +99,7 @@
       z-index: 1;
     }
 
-    .black-friday-subtitle {
+    .new-year-subtitle {
       font-size: 24px;
       color: #ffffff;
       text-align: center;
@@ -111,7 +111,7 @@
     .discount-badge {
       display: inline-block;
       background: #ffffff;
-      color: #ff6b35;
+      color: #1e3a8a;
       padding: 8px 24px;
       border-radius: 50px;
       font-size: 20px;
@@ -120,6 +120,141 @@
       position: relative;
       z-index: 1;
     }
+
+    .snowfall {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(100vh) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: linear-gradient(90deg, #dc2626 0%, #16a34a 25%, #2563eb 50%, #dc2626 75%, #16a34a 100%);
+      z-index: 998;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .garland::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-50%);
+    }
+
+    .garland-light {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fbbf24;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: twinkle 1.5s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: translateY(-50%) scale(1); }
+      50% { opacity: 1; transform: translateY(-50%) scale(1.2); }
+    }
+
+    .christmas-tree {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 120px;
+      height: 160px;
+      z-index: 997;
+      pointer-events: none;
+    }
+
+    .tree-layer {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .tree-layer-1 {
+      width: 80px;
+      height: 60px;
+      bottom: 40px;
+    }
+
+    .tree-layer-2 {
+      width: 100px;
+      height: 70px;
+      bottom: 20px;
+    }
+
+    .tree-layer-3 {
+      width: 120px;
+      height: 80px;
+      bottom: 0;
+    }
+
+    .tree-star {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      color: #fbbf24;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    .tree-decoration {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: twinkle 1.5s ease-in-out infinite;
+    }
+
+    .tree-decoration.red { background: #dc2626; }
+    .tree-decoration.blue { background: #2563eb; }
+    .tree-decoration.gold { background: #fbbf24; }
 
     .pricing-grid {
       display: grid;
@@ -582,6 +717,61 @@
   </style>
 </head>
 <body>
+  <div class="garland">
+    <div class="garland-light" style="left: 5%;"></div>
+    <div class="garland-light" style="left: 15%; animation-delay: 0.2s;"></div>
+    <div class="garland-light" style="left: 25%; animation-delay: 0.4s;"></div>
+    <div class="garland-light" style="left: 35%; animation-delay: 0.6s;"></div>
+    <div class="garland-light" style="left: 45%; animation-delay: 0.8s;"></div>
+    <div class="garland-light" style="left: 55%; animation-delay: 1s;"></div>
+    <div class="garland-light" style="left: 65%; animation-delay: 1.2s;"></div>
+    <div class="garland-light" style="left: 75%; animation-delay: 1.4s;"></div>
+    <div class="garland-light" style="left: 85%; animation-delay: 1.6s;"></div>
+    <div class="garland-light" style="left: 95%; animation-delay: 1.8s;"></div>
+  </div>
+
+  <div class="snowfall">
+    <div class="snowflake" style="left: 10%; animation-duration: 8s; animation-delay: 0s;"></div>
+    <div class="snowflake" style="left: 20%; animation-duration: 10s; animation-delay: 1s;"></div>
+    <div class="snowflake" style="left: 30%; animation-duration: 12s; animation-delay: 2s;"></div>
+    <div class="snowflake" style="left: 40%; animation-duration: 9s; animation-delay: 3s;"></div>
+    <div class="snowflake" style="left: 50%; animation-duration: 11s; animation-delay: 4s;"></div>
+    <div class="snowflake" style="left: 60%; animation-duration: 8s; animation-delay: 5s;"></div>
+    <div class="snowflake" style="left: 70%; animation-duration: 10s; animation-delay: 6s;"></div>
+    <div class="snowflake" style="left: 80%; animation-duration: 12s; animation-delay: 7s;"></div>
+    <div class="snowflake" style="left: 90%; animation-duration: 9s; animation-delay: 8s;"></div>
+    <div class="snowflake" style="left: 15%; animation-duration: 11s; animation-delay: 9s;"></div>
+    <div class="snowflake" style="left: 25%; animation-duration: 8s; animation-delay: 10s;"></div>
+    <div class="snowflake" style="left: 35%; animation-duration: 10s; animation-delay: 11s;"></div>
+    <div class="snowflake" style="left: 45%; animation-duration: 12s; animation-delay: 12s;"></div>
+    <div class="snowflake" style="left: 55%; animation-duration: 9s; animation-delay: 13s;"></div>
+    <div class="snowflake" style="left: 65%; animation-duration: 11s; animation-delay: 14s;"></div>
+    <div class="snowflake" style="left: 75%; animation-duration: 8s; animation-delay: 15s;"></div>
+    <div class="snowflake" style="left: 85%; animation-duration: 10s; animation-delay: 16s;"></div>
+    <div class="snowflake" style="left: 95%; animation-duration: 12s; animation-delay: 17s;"></div>
+    <div class="snowflake" style="left: 5%; animation-duration: 9s; animation-delay: 18s;"></div>
+    <div class="snowflake" style="left: 18%; animation-duration: 11s; animation-delay: 19s;"></div>
+  </div>
+
+  <div class="christmas-tree">
+    <div class="tree-star">⭐</div>
+    <div class="tree-layer tree-layer-1"></div>
+    <div class="tree-layer tree-layer-2"></div>
+    <div class="tree-layer tree-layer-3"></div>
+    <div class="tree-decoration red" style="top: 30px; left: 30px;"></div>
+    <div class="tree-decoration blue" style="top: 40px; right: 25px; animation-delay: 0.3s;"></div>
+    <div class="tree-decoration gold" style="top: 50px; left: 50px; animation-delay: 0.6s;"></div>
+    <div class="tree-decoration red" style="top: 60px; right: 35px; animation-delay: 0.9s;"></div>
+    <div class="tree-decoration blue" style="top: 70px; left: 40px; animation-delay: 1.2s;"></div>
+    <div class="tree-decoration gold" style="top: 80px; right: 45px; animation-delay: 1.5s;"></div>
+    <div class="tree-decoration red" style="top: 90px; left: 55px; animation-delay: 1.8s;"></div>
+    <div class="tree-decoration blue" style="top: 100px; right: 30px; animation-delay: 2.1s;"></div>
+    <div class="tree-decoration gold" style="top: 110px; left: 35px; animation-delay: 2.4s;"></div>
+    <div class="tree-decoration red" style="top: 120px; right: 40px; animation-delay: 2.7s;"></div>
+    <div class="tree-decoration blue" style="top: 130px; left: 45px; animation-delay: 3s;"></div>
+    <div class="tree-decoration gold" style="top: 140px; right: 35px; animation-delay: 3.3s;"></div>
+  </div>
+
   <header class="header">
     <div class="logo">bloknot<span style="color: #22c55e;">.complex</span></div>
   </header>
@@ -590,9 +780,9 @@
     <h1 class="title">Выберите тариф</h1>
     <p class="subtitle">Профессиональное создание сайта под ключ</p>
 
-    <div class="black-friday-banner">
-      <h2 class="black-friday-title">🔥 Чёрная пятница 🔥</h2>
-      <p class="black-friday-subtitle">Скидки до 45% на все тарифы!</p>
+    <div class="new-year-banner">
+      <h2 class="new-year-title">🎄 С Новым Годом! 🎄</h2>
+      <p class="new-year-subtitle">Специальные предложения на все тарифы!</p>
     </div>
 
     <div class="pricing-grid">
@@ -603,12 +793,12 @@
         </div>
         
         <div class="pricing-price">
-          <div class="price-monthly" id="base-price">16 400₽</div>
+          <div class="price-monthly" id="base-price">17 600₽</div>
           <div class="price-period">Разовый платёж</div>
         </div>
         
         <div class="pricing-buttons">
-          <button class="btn-primary" onclick="openPaymentModal('base', 16400)">
+          <button class="btn-primary" onclick="openPaymentModal('base', 17600)">
             💳 Оплатить
           </button>
         </div>
@@ -616,27 +806,19 @@
         <ul class="pricing-features">
           <li>
             <div class="feature-icon"></div>
-            <span>Адаптивный дизайн</span>
+            <span>5 SEO-страниц</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>До 3 страниц</span>
+            <span>Онлайн-запись</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Нет SEO оптимизации</span>
+            <span>Сопровождение</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Онлайн запись</span>
-          </li>
-          <li>
-            <div class="feature-icon"></div>
-            <span>Форма обратной связи</span>
-          </li>
-          <li>
-            <div class="feature-icon"></div>
-            <span>Хостинг на 1 год</span>
+            <span>Хостинг</span>
           </li>
         </ul>
       </div>
@@ -649,12 +831,12 @@
         </div>
         
         <div class="pricing-price">
-          <div class="price-monthly" id="standard-price">49 900₽</div>
+          <div class="price-monthly" id="standard-price">53 600₽</div>
           <div class="price-period">Разовый платёж</div>
         </div>
         
         <div class="pricing-buttons">
-          <button class="btn-primary" onclick="openPaymentModal('standard', 49900)">
+          <button class="btn-primary" onclick="openPaymentModal('standard', 53600)">
             💳 Оплатить
           </button>
         </div>
@@ -662,27 +844,23 @@
         <ul class="pricing-features">
           <li>
             <div class="feature-icon"></div>
-            <span>Адаптивный дизайн</span>
+            <span>20 SEO-страниц</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>До 5 страниц</span>
+            <span>Онлайн-запись</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>16 страниц SEO оптимизации</span>
+            <span>Сопровождение</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Интеграция с соцсетями</span>
+            <span>Хостинг</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Форма обратной связи</span>
-          </li>
-          <li>
-            <div class="feature-icon"></div>
-            <span>Хостинг на 1 год</span>
+            <span>Индивидуальный дизайн</span>
           </li>
         </ul>
       </div>
@@ -694,12 +872,12 @@
         </div>
         
         <div class="pricing-price">
-          <div class="price-monthly" id="extra-price">79 900₽</div>
+          <div class="price-monthly" id="extra-price">90 370₽</div>
           <div class="price-period">Разовый платёж</div>
         </div>
         
         <div class="pricing-buttons">
-          <button class="btn-primary" onclick="openPaymentModal('extra', 79900)">
+          <button class="btn-primary" onclick="openPaymentModal('extra', 90370)">
             💳 Оплатить
           </button>
         </div>
@@ -707,27 +885,35 @@
         <ul class="pricing-features">
           <li>
             <div class="feature-icon"></div>
-            <span>Всё из тарифа Стандарт</span>
+            <span>40 SEO-страниц</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>До 15 страниц</span>
+            <span>Онлайн-запись</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>25 страниц SEO оптимизации</span>
+            <span>Хостинг</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Интернет-магазин</span>
+            <span>Разработка индивидуального брендбука</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>CRM интеграция</span>
+            <span>Сопровождение</span>
           </li>
           <li>
             <div class="feature-icon"></div>
-            <span>Поддержка 3 месяца</span>
+            <span>Индивидуальный дизайн</span>
+          </li>
+          <li>
+            <div class="feature-icon"></div>
+            <span>Расширенные анимации и эффекты</span>
+          </li>
+          <li>
+            <div class="feature-icon"></div>
+            <span>Расширенная структура сайта</span>
           </li>
         </ul>
       </div>
@@ -1296,9 +1482,9 @@
     };
 
     const prices = {
-      base: 16400,
-      standard: 49900,
-      extra: 79900
+      base: 17600,
+      standard: 53600,
+      extra: 90370
     };
 
     // Загрузка конфигурации
