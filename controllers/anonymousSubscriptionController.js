@@ -31,9 +31,24 @@ async function createAnonymousSubscription(req, res) {
       });
     }
 
-    // If getDataOnly flag is set, return payment data without creating subscription
+    // Always create subscription record first to get consistent ID
+    const subscription = await prisma.anonymousSubscription.create({
+      data: {
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email ? email.trim() : null,
+        plan: 'hosting_support',
+        amount: SUBSCRIPTION_PRICE * 100, // in kopecks
+        currency: 'RUB',
+        status: 'pending',
+        trialEndsAt: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000)),
+        nextPaymentDate: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000))
+      }
+    });
+
+    // If getDataOnly flag is set, return payment data without creating CloudPayments subscription
     if (getDataOnly) {
-      const invoiceId = `anon_${Date.now()}`;
+      const invoiceId = `anon_${subscription.id}`;
       const description = 'Хостинг + сопровождение — подписка';
 
       const cloudPaymentsDataForWidget = {
@@ -42,7 +57,7 @@ async function createAnonymousSubscription(req, res) {
         Amount: 1, // 1₽ for card binding (auth)
         Currency: 'RUB',
         InvoiceId: invoiceId,
-        AccountId: `anon_${Date.now()}`,
+        AccountId: subscription.id, // Use subscription ID as AccountId
         Email: email || undefined,
         Phone: phone,
         Name: name,
@@ -59,25 +74,14 @@ async function createAnonymousSubscription(req, res) {
       return res.json({
         success: true,
         cloudPayments: cloudPaymentsDataForWidget,
+        subscriptionId: subscription.id,
         trialDays: TRIAL_DAYS,
         price: SUBSCRIPTION_PRICE
       });
     }
 
-    // Create anonymous subscription record
-    const subscription = await prisma.anonymousSubscription.create({
-      data: {
-        name: name.trim(),
-        phone: phone.trim(),
-        email: email ? email.trim() : null,
-        plan: 'hosting_support',
-        amount: SUBSCRIPTION_PRICE * 100, // in kopecks
-        currency: 'RUB',
-        status: 'pending',
-        trialEndsAt: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000)),
-        nextPaymentDate: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000))
-      }
-    });
+    // For non-getDataOnly, subscription is already created above
+    // Continue with existing logic for creating CloudPayments subscription
 
     // Prepare CloudPayments data for widget
     const invoiceId = `anon_${subscription.id}_${Date.now()}`;

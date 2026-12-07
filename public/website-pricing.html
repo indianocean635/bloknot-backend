@@ -1863,6 +1863,9 @@
           return;
         }
 
+        // Store subscriptionId for later use
+        const subscriptionId = data.subscriptionId;
+
         // Step 2: Open CloudPayments widget for card authorization
         const widget = new cp.CloudPayments();
         
@@ -1890,7 +1893,7 @@
         widget.auth(chargeOptions, async function(options) {
           console.log('Card authorization successful', options);
           
-          // Step 3: Create actual subscription with card token
+          // Step 3: Create CloudPayments subscription with card token
           try {
             const cardToken = options.Token || options.token;
             if (!cardToken) {
@@ -1898,35 +1901,14 @@
               return;
             }
 
-            // Create subscription record first
-            const subResponse = await fetch('/api/anonymous-subscription/create', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                name: name,
-                phone: phone,
-                email: null,
-                getDataOnly: false
-              })
-            });
-
-            const subData = await subResponse.json();
-            
-            if (!subData.success) {
-              alert('Ошибка создания подписки: ' + (subData.error || 'Неизвестная ошибка'));
-              return;
-            }
-
-            // Create CloudPayments subscription with card token
+            // Create CloudPayments subscription with card token using existing subscriptionId
             const authResponse = await fetch('/api/anonymous-subscription/create-after-auth', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
-                subscriptionId: subData.subscriptionId,
+                subscriptionId: subscriptionId,
                 cardToken: cardToken,
                 name: name,
                 phone: phone,
