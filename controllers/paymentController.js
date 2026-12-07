@@ -348,6 +348,20 @@ async function handleCloudPaymentsWebhook(req, res) {
     switch (eventType) {
       case 'Pay':
       case 'Payment':  // CloudPayments отправляет "Payment"
+        // Check if this is an anonymous subscription (accountId starts with 'anon_')
+        if (accountId && accountId.startsWith('anon_')) {
+          console.log('[WEBHOOK] Anonymous subscription payment detected:', accountId);
+          const { handleAnonymousSubscriptionWebhook } = require('./anonymousSubscriptionController');
+          // Create a mock req/res for the anonymous subscription handler
+          const mockReq = { body: eventData };
+          const mockRes = {
+            status: (code) => ({ json: (data) => console.log('[ANON SUB WEBHOOK]', code, data) }),
+            json: (data) => console.log('[ANON SUB WEBHOOK]', data)
+          };
+          await handleAnonymousSubscriptionWebhook(mockReq, mockRes);
+          break;
+        }
+        
         // Если AccountId пустой, это оплата через widget.auth для смены тарифа
         // Подписка создается через changeSubscriptionPlan, здесь только обновляем платеж
         if (!accountId) {
@@ -379,6 +393,18 @@ async function handleCloudPaymentsWebhook(req, res) {
         break;
 
       case 'Recurrent':
+        // Check if this is an anonymous subscription (accountId starts with 'anon_')
+        if (accountId && accountId.startsWith('anon_')) {
+          console.log('[WEBHOOK] Anonymous subscription recurrent payment detected:', accountId);
+          const { handleAnonymousSubscriptionWebhook } = require('./anonymousSubscriptionController');
+          const mockReq = { body: eventData };
+          const mockRes = {
+            status: (code) => ({ json: (data) => console.log('[ANON SUB WEBHOOK]', code, data) }),
+            json: (data) => console.log('[ANON SUB WEBHOOK]', data)
+          };
+          await handleAnonymousSubscriptionWebhook(mockReq, mockRes);
+          break;
+        }
         await handleRecurrentPayment(accountId, subscriptionId, transactionId, eventData);
         break;
 
