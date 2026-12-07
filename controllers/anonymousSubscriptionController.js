@@ -7,7 +7,7 @@ const SUBSCRIPTION_PRICE = 149; // 149₽ per month
 // Create anonymous subscription payment
 async function createAnonymousSubscription(req, res) {
   try {
-    const { name, phone, email } = req.body;
+    const { name, phone, email, getDataOnly } = req.body;
 
     // Validation
     if (!name || !phone) {
@@ -28,6 +28,39 @@ async function createAnonymousSubscription(req, res) {
       return res.status(500).json({ 
         error: 'CloudPayments credentials not configured',
         details: 'Please set CLOUDPAYMENTS_PUBLIC_ID and CLOUDPAYMENTS_API_SECRET in environment'
+      });
+    }
+
+    // If getDataOnly flag is set, return payment data without creating subscription
+    if (getDataOnly) {
+      const invoiceId = `anon_${Date.now()}`;
+      const description = 'Хостинг + сопровождение — подписка';
+
+      const cloudPaymentsDataForWidget = {
+        PublicId: publicId,
+        Description: description,
+        Amount: 1, // 1₽ for card binding (auth)
+        Currency: 'RUB',
+        InvoiceId: invoiceId,
+        AccountId: `anon_${Date.now()}`,
+        Email: email || undefined,
+        Phone: phone,
+        Name: name,
+        RequireConfirmation: true,
+        TrialPeriod: TRIAL_DAYS,
+        Recurrent: {
+          Interval: 'Month',
+          Period: 1,
+          amount: SUBSCRIPTION_PRICE * 100, // 14900 kopecks = 149₽
+          startDate: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000)).toISOString().split('T')[0]
+        }
+      };
+
+      return res.json({
+        success: true,
+        cloudPayments: cloudPaymentsDataForWidget,
+        trialDays: TRIAL_DAYS,
+        price: SUBSCRIPTION_PRICE
       });
     }
 
@@ -87,6 +120,108 @@ async function createAnonymousSubscription(req, res) {
 
   } catch (error) {
     console.error('[ANONYMOUS SUBSCRIPTION ERROR]', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+}
+
+// Create actual subscription after card authorization
+async function createAnonymousSubscriptionAfterAuth(req, res) {
+  try {
+    const { subscriptionId, cardToken, name, phone, email } = req.body;
+
+    if (!subscriptionId || !cardToken) {
+      return res.status(400).json({ error: 'Subscription ID and card token are required' });
+    }
+
+    // Find the subscription
+    const subscription = await prisma.anonymousSubscription.findUnique({
+      where: { id: subscriptionId }
+    });
+
+    if (!subscription) {
+      return res.status(404).json({ error: 'Subscription not found' });
+    }
+
+    // Check if CloudPayments credentials are configured
+    const publicId = process.env.CLOUDPAYMENTS_PUBLIC_ID;
+    const apiSecret = process.env.CLOUDPAYMENTS_API_SECRET;
+
+    if (!publicId || !apiSecret) {
+      return res.status(500).json({ 
+        error: 'CloudPayments credentials not configured',
+        details: 'Please set CLOUDPAYMENTS_PUBLIC_ID and CLOUDPAYMENTS_API_SECRET in environment'
+      });
+    }
+
+    // Create subscription in CloudPayments
+    const cloudPaymentsData = {
+      Token: cardToken,
+      AccountId: subscriptionId,
+      Email: email || subscription.email || undefined,
+      Description: `Подписка Хостинг + сопровождение для ${name || subscription.name}`,
+      Amount: 1, // 1₽ for card binding
+      Currency: 'RUB',
+      RequireConfirmation: false,
+      StartDate: new Date(),
+      TrialPeriod: TRIAL_DAYS,
+      CloudPayments: {
+        recurrent: {
+          interval: 'Month',
+          period: 1,
+          amount: SUBSCRIPTION_PRICE * 100 // 14900 kopecks = 149₽
+        }
+      }
+    };
+
+    console.log('[ANONYMOUS SUBSCRIPTION] Creating CloudPayments subscription:', {
+      subscriptionId: subscriptionId,
+      hasCardToken: !!cardToken
+    });
+
+    // Make request to CloudPayments API
+    const response = await fetch('https://api.cloudpayments.ru/subscriptions/create', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${Buffer.from(`${publicId}:${apiSecret}`).toString('base64')}`
+      },
+      body: JSON.stringify(cloudPaymentsData)
+    });
+
+    const result = await response.json();
+
+    if (result.Success) {
+      // Update subscription with CloudPayments ID
+      await prisma.anonymousSubscription.update({
+        where: { id: subscriptionId },
+        data: {
+          status: 'active',
+          cloudPaymentsSubscriptionId: result.Model.Id.toString(),
+          cloudPaymentsTransactionId: result.Model.TransactionId || null,
+          lastPaymentAt: new Date()
+        }
+      });
+
+      console.log('[ANONYMOUS SUBSCRIPTION] CloudPayments subscription created:', {
+        subscriptionId: subscriptionId,
+        cloudPaymentsId: result.Model.Id
+      });
+
+      return res.json({
+        success: true,
+        cloudPaymentsSubscriptionId: result.Model.Id,
+        message: 'Subscription created successfully'
+      });
+    } else {
+      console.error('[ANONYMOUS SUBSCRIPTION] CloudPayments API error:', result);
+      return res.status(500).json({ 
+        error: 'Failed to create CloudPayments subscription',
+        details: result.Message || 'Unknown error'
+      });
+    }
+
+  } catch (error) {
+    console.error('[ANONYMOUS SUBSCRIPTION AFTER AUTH ERROR]', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 }
@@ -194,6 +329,7 @@ async function getAnonymousSubscriptions(req, res) {
 
 module.exports = {
   createAnonymousSubscription,
+  createAnonymousSubscriptionAfterAuth,
   handleAnonymousSubscriptionWebhook,
   getAnonymousSubscriptions
 };
