@@ -27,6 +27,7 @@ const partnerApplicationRoutes = require('./routes/partnerApplicationRoutes');
 const minorApplicationRoutes = require('./routes/minorApplicationRoutes');
 const adminEmployeeRoutes = require('./routes/adminEmployeeRoutes');
 const websiteRoutes = require('./routes/websiteRoutes');
+const anonymousSubscriptionRoutes = require('./routes/anonymousSubscriptionRoutes');
 const { requireMagicAuth, getBusinessFromUser, adminAuth, optionalAuth } = require('./middleware/magicAuthMiddleware');
 const app = express();
 const PORT = 3001;
@@ -125,6 +126,7 @@ app.use('/api/partners/minor', minorApplicationRoutes);
 app.use('/api/admin/employees', adminEmployeeRoutes);
 app.use('/api/invoice', invoiceRoutes);
 app.use('/api/website', websiteRoutes);
+app.use('/api', anonymousSubscriptionRoutes);
 
 console.log('Business routes loaded:', typeof businessRoutes);
 console.log('Business routes methods:', Object.getOwnPropertyNames(businessRoutes));

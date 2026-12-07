@@ -935,6 +935,38 @@
       </div>
     </div>
   </div>
+
+  <div class="modal" id="subscriptionModal">
+    <div class="modal-content">
+      <h3 class="modal-title">Подписка «Хостинг + сопровождение»</h3>
+      <div class="modal-price">149₽/мес</div>
+      <p class="modal-subtitle">5 дней бесплатно, затем 149₽ каждый месяц</p>
+      
+      <div style="margin: 20px 0;">
+        <div class="form-group">
+          <label>Имя *</label>
+          <input type="text" id="subscriptionName" required placeholder="Ваше имя">
+        </div>
+        <div class="form-group">
+          <label>Телефон *</label>
+          <input type="tel" id="subscriptionPhone" required placeholder="+7 (___) ___-__-__">
+        </div>
+        <div class="form-group">
+          <label>Email (необязательно)</label>
+          <input type="email" id="subscriptionEmail" placeholder="email@example.com">
+        </div>
+      </div>
+      
+      <div class="modal-buttons">
+        <button class="btn-primary" onclick="processSubscription()">
+          💳 Оплатить 1₽ и привязать карту
+        </button>
+        <button class="btn-primary" onclick="closeSubscriptionModal()" style="background: #6b7280;">
+          Отмена
+        </button>
+      </div>
+    </div>
+  </div>
   </div>
 
   <div class="modal" id="offerModal">
@@ -1742,6 +1774,113 @@
         closeCookieModal();
       }
     });
+
+    // Subscription functions
+    function openSubscriptionModal() {
+      document.getElementById('subscriptionModal').classList.add('active');
+      // Clear form
+      document.getElementById('subscriptionName').value = '';
+      document.getElementById('subscriptionPhone').value = '';
+      document.getElementById('subscriptionEmail').value = '';
+    }
+
+    function closeSubscriptionModal() {
+      document.getElementById('subscriptionModal').classList.remove('active');
+    }
+
+    // Close subscription modal on outside click
+    document.getElementById('subscriptionModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeSubscriptionModal();
+      }
+    });
+
+    async function processSubscription() {
+      const name = document.getElementById('subscriptionName').value.trim();
+      const phone = document.getElementById('subscriptionPhone').value.trim();
+      const email = document.getElementById('subscriptionEmail').value.trim();
+
+      // Validation
+      if (!name) {
+        alert('Пожалуйста, введите имя');
+        return;
+      }
+
+      if (!phone) {
+        alert('Пожалуйста, введите телефон');
+        return;
+      }
+
+      // Basic phone validation
+      const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+      if (!phoneRegex.test(phone)) {
+        alert('Пожалуйста, введите корректный номер телефона');
+        return;
+      }
+
+      if (typeof cp === 'undefined') {
+        alert('CloudPayments не загружен. Обновите страницу и попробуйте снова.');
+        return;
+      }
+
+      if (!cloudPaymentsPublicId) {
+        alert('Ошибка конфигурации платежной системы. Свяжитесь с поддержкой.');
+        return;
+      }
+
+      try {
+        // Create anonymous subscription on backend
+        const response = await fetch('/api/anonymous-subscription/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            phone: phone,
+            email: email || null
+          })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          alert('Ошибка создания подписки: ' + (data.error || 'Неизвестная ошибка'));
+          return;
+        }
+
+        // Open CloudPayments widget
+        const widget = new cp.CloudPayments();
+        
+        widget.auth({
+          publicId: data.cloudPayments.PublicId,
+          description: data.cloudPayments.Description,
+          amount: data.cloudPayments.Amount,
+          currency: data.cloudPayments.Currency,
+          invoiceId: data.cloudPayments.InvoiceId,
+          accountId: data.cloudPayments.AccountId,
+          email: data.cloudPayments.Email,
+          phone: data.cloudPayments.Phone,
+          name: data.cloudPayments.Name,
+          requireConfirmation: data.cloudPayments.RequireConfirmation,
+          trialPeriod: data.cloudPayments.TrialPeriod,
+          recurrent: data.cloudPayments.Recurrent
+        }, function(options) {
+          console.log('Subscription payment successful', options);
+          alert('Подписка активирована! 5 дней бесплатно, затем 149₽/мес');
+          closeSubscriptionModal();
+        }, function(reason, options) {
+          console.log('Subscription payment failed', reason, options);
+          alert('Оплата не удалась: ' + reason);
+        }, function() {
+          console.log('Subscription widget closed');
+        });
+
+      } catch (error) {
+        console.error('Subscription error:', error);
+        alert('Ошибка при обработке подписки: ' + error.message);
+      }
+    }
   </script>
 </body>
 </html>

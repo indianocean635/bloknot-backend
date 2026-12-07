@@ -633,3 +633,25 @@ model ConsentEvent {
     @@index([event])
     @@index([createdAt])
 }
+
+model AnonymousSubscription {
+    id                        String   @id @default(uuid())
+    name                      String
+    phone                     String
+    email                     String?
+    plan                      String   @default("hosting_support") // hosting_support
+    amount                    Int      @default(14900) // in kopecks (149₽)
+    currency                  String   @default("RUB")
+    status                    String   @default("pending") // pending, active, cancelled, expired
+    cloudPaymentsSubscriptionId String? @unique
+    cloudPaymentsTransactionId String?
+    trialEndsAt               DateTime?
+    nextPaymentDate           DateTime?
+    lastPaymentAt             DateTime?
+    createdAt                 DateTime @default(now())
+    updatedAt                 DateTime @updatedAt
+
+    @@index([phone])
+    @@index([status])
+    @@index([createdAt])
+}
