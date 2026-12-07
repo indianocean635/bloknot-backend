@@ -1866,7 +1866,7 @@
         // Step 2: Open CloudPayments widget for card authorization
         const widget = new cp.CloudPayments();
         
-        widget.auth({
+        const chargeOptions = {
           publicId: data.cloudPayments.PublicId,
           description: data.cloudPayments.Description,
           amount: data.cloudPayments.Amount,
@@ -1878,8 +1878,16 @@
           name: data.cloudPayments.Name,
           requireConfirmation: data.cloudPayments.RequireConfirmation,
           trialPeriod: data.cloudPayments.TrialPeriod,
-          recurrent: data.cloudPayments.Recurrent
-        }, async function(options) {
+          data: {
+            CloudPayments: {
+              recurrent: data.cloudPayments.Recurrent
+            }
+          }
+        };
+
+        console.log('[CLOUDPAYMENTS] Widget options:', chargeOptions);
+
+        widget.auth(chargeOptions, async function(options) {
           console.log('Card authorization successful', options);
           
           // Step 3: Create actual subscription with card token
