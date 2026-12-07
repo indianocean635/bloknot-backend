@@ -98,7 +98,7 @@ async function createAnonymousSubscription(req, res) {
       Recurrent: {
         Interval: 'Month',
         Period: 1,
-        amount: SUBSCRIPTION_PRICE * 100, // 14900 kopecks = 149₽
+        amount: SUBSCRIPTION_PRICE, // 149₽ in rubles (not kopecks)
         startDate: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000)).toISOString().split('T')[0]
       }
     };
