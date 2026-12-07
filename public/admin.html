@@ -136,6 +136,7 @@
       <button class="btn secondary" id="tabUsers" onclick="switchTab('users')" style="padding:8px 16px; border-radius:10px">Пользователи</button>
       <button class="btn secondary" id="tabSalesStaff" onclick="switchTab('sales-staff')" style="padding:8px 16px; border-radius:10px; display:none;">Сотрудники отдела продаж</button>
       <button class="btn secondary" id="tabMyClients" onclick="switchTab('my-clients')" style="padding:8px 16px; border-radius:10px; display:none;">Мои клиенты</button>
+      <button class="btn secondary" id="tabAnonymousSubscriptions" onclick="switchTab('anonymous-subscriptions')" style="padding:8px 16px; border-radius:10px; display:none;">Хостинг и сопровождение</button>
     </div>
 
     <!-- Staff Navigation (ADMIN_STAFF only) -->
@@ -386,6 +387,37 @@
         </div>
       </div>
     </div>
+
+    <!-- Anonymous Subscriptions Section (SUPER_ADMIN only) -->
+    <div id="section-anonymous-subscriptions" style="display:none;">
+      <div class="card" style="margin-top:14px">
+        <div class="actions" style="justify-content:space-between">
+          <div>
+            <div class="item-title">Хостинг и сопровождение</div>
+            <div class="item-meta">Анонимные подписки 149₽/мес</div>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" id="refreshAnonymousSubscriptionsBtn" type="button">Обновить</button>
+          </div>
+        </div>
+
+        <div style="overflow:auto; margin-top:12px">
+          <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:13px">
+            <thead>
+              <tr>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:20%">Имя</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:20%">Телефон</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Email</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Статус</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">CloudPayments ID</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Дата создания</th>
+              </tr>
+            </thead>
+            <tbody id="anonymousSubscriptionsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -622,6 +654,7 @@
       if (role === 'SUPER_ADMIN') {
         document.getElementById('tabSalesStaff').style.display = 'inline-block';
         document.getElementById('tabMyClients').style.display = 'none';
+        document.getElementById('tabAnonymousSubscriptions').style.display = 'inline-block';
         
         // Add manager results button for super admin
         const navContainer = document.querySelector('.actions[style*="margin-top:20px; gap:10px;"]');
@@ -724,6 +757,7 @@
       document.getElementById('section-users').style.display = 'none';
       document.getElementById('section-sales-staff').style.display = 'none';
       document.getElementById('section-my-clients').style.display = 'none';
+      document.getElementById('section-anonymous-subscriptions').style.display = 'none';
 
       // Show selected section
       document.getElementById(`section-${tabName}`).style.display = 'block';
@@ -732,6 +766,7 @@
       document.getElementById('tabUsers').classList.remove('primary');
       document.getElementById('tabSalesStaff').classList.remove('primary');
       document.getElementById('tabMyClients').classList.remove('primary');
+      document.getElementById('tabAnonymousSubscriptions').classList.remove('primary');
 
       if (tabName === 'users') {
         document.getElementById('tabUsers').classList.add('primary');
@@ -743,8 +778,57 @@
       } else if (tabName === 'my-clients') {
         document.getElementById('tabMyClients').classList.add('primary');
         loadAdminAssignedClients();
+      } else if (tabName === 'anonymous-subscriptions') {
+        document.getElementById('tabAnonymousSubscriptions').classList.add('primary');
+        loadAnonymousSubscriptions();
       }
     }
+
+    // Load anonymous subscriptions
+    async function loadAnonymousSubscriptions() {
+      try {
+        const response = await fetch('/api/anonymous-subscription/list', {
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to load anonymous subscriptions');
+        }
+        
+        const data = await response.json();
+        const tbody = document.getElementById('anonymousSubscriptionsTbody');
+        
+        if (!data.subscriptions || data.subscriptions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#666;">Нет подписок</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = data.subscriptions.map(sub => `
+          <tr>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.name || '-')}</td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.phone || '-')}</td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.email || '-')}</td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">
+              <span style="color: ${sub.status === 'active' ? '#10b981' : sub.status === 'pending' ? '#f59e0b' : '#ef4444'}; font-weight: bold;">
+                ${sub.status === 'active' ? 'Активна' : sub.status === 'pending' ? 'Ожидает' : 'Отменена'}
+              </span>
+            </td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">
+              ${sub.cloudPaymentsSubscriptionId ? 
+                `<span style="font-family: monospace; font-size: 11px;">${esc(sub.cloudPaymentsSubscriptionId)}</span>` : 
+                '<span style="color: #666;">-</span>'
+              }
+            </td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${fmtDate(sub.createdAt)}</td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        showNotice('Ошибка загрузки подписок: ' + error.message);
+      }
+    }
+
+    // Refresh anonymous subscriptions button
+    document.getElementById('refreshAnonymousSubscriptionsBtn').addEventListener('click', loadAnonymousSubscriptions);
 
     // Load sales staff
     async function loadSalesStaff() {

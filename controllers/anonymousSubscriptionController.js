@@ -51,7 +51,7 @@ async function createAnonymousSubscription(req, res) {
         Recurrent: {
           Interval: 'Month',
           Period: 1,
-          amount: SUBSCRIPTION_PRICE * 100, // 14900 kopecks = 149₽
+          amount: SUBSCRIPTION_PRICE, // 149₽ in rubles (not kopecks)
           startDate: new Date(Date.now() + (TRIAL_DAYS * 24 * 60 * 60 * 1000)).toISOString().split('T')[0]
         }
       };
@@ -177,7 +177,7 @@ async function createAnonymousSubscriptionAfterAuth(req, res) {
     const recurrentPaymentReceipt = {
       Items: [{
         Label: 'Хостинг + сопровождение',
-        Price: SUBSCRIPTION_PRICE * 100, // 14900 копеек = 149₽
+        Price: SUBSCRIPTION_PRICE * 100, // 14900 копеек = 149₽ (for receipt)
         Quantity: 1,
         Amount: SUBSCRIPTION_PRICE * 100,
         Vat: 20,
