@@ -348,8 +348,26 @@ async function handleCloudPaymentsWebhook(req, res) {
     switch (eventType) {
       case 'Pay':
       case 'Payment':  // CloudPayments отправляет "Payment"
-        // Check if this is an anonymous subscription (accountId starts with 'anon_')
-        if (accountId && accountId.startsWith('anon_')) {
+        // Check if this is an anonymous subscription (accountId starts with 'anon_' OR is a UUID in anonymousSubscription table)
+        let isAnonymousSubscription = accountId && accountId.startsWith('anon_');
+        
+        // Also check if accountId is a UUID that exists in anonymousSubscription table
+        if (!isAnonymousSubscription && accountId) {
+          try {
+            const { PrismaClient } = require('@prisma/client');
+            const prisma = new PrismaClient();
+            const anonSub = await prisma.anonymousSubscription.findUnique({
+              where: { id: accountId }
+            });
+            if (anonSub) {
+              isAnonymousSubscription = true;
+            }
+          } catch (error) {
+            console.error('[WEBHOOK] Error checking anonymous subscription:', error);
+          }
+        }
+        
+        if (isAnonymousSubscription) {
           console.log('[WEBHOOK] Anonymous subscription payment detected:', accountId);
           const { handleAnonymousSubscriptionWebhook } = require('./anonymousSubscriptionController');
           // Create a mock req/res for the anonymous subscription handler
@@ -393,8 +411,25 @@ async function handleCloudPaymentsWebhook(req, res) {
         break;
 
       case 'Recurrent':
-        // Check if this is an anonymous subscription (accountId starts with 'anon_')
-        if (accountId && accountId.startsWith('anon_')) {
+        // Check if this is an anonymous subscription (accountId starts with 'anon_' OR is a UUID in anonymousSubscription table)
+        let isAnonymousRecurrent = accountId && accountId.startsWith('anon_');
+        
+        if (!isAnonymousRecurrent && accountId) {
+          try {
+            const { PrismaClient } = require('@prisma/client');
+            const prisma = new PrismaClient();
+            const anonSub = await prisma.anonymousSubscription.findUnique({
+              where: { id: accountId }
+            });
+            if (anonSub) {
+              isAnonymousRecurrent = true;
+            }
+          } catch (error) {
+            console.error('[WEBHOOK] Error checking anonymous subscription for recurrent:', error);
+          }
+        }
+        
+        if (isAnonymousRecurrent) {
           console.log('[WEBHOOK] Anonymous subscription recurrent payment detected:', accountId);
           const { handleAnonymousSubscriptionWebhook } = require('./anonymousSubscriptionController');
           const mockReq = { body: eventData };
