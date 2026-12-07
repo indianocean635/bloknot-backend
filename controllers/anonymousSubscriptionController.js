@@ -154,6 +154,40 @@ async function createAnonymousSubscriptionAfterAuth(req, res) {
     }
 
     // Create subscription in CloudPayments
+    const now = new Date();
+    const trialEndsAt = new Date(now.getTime() + (TRIAL_DAYS * 24 * 60 * 60 * 1000));
+    const subscriptionEndsAt = new Date(trialEndsAt.getTime() + (30 * 24 * 60 * 60 * 1000));
+
+    // Чек для первого платежа
+    const firstPaymentReceipt = {
+      Items: [{
+        Label: 'Хостинг + сопровождение',
+        Price: 1 * 100, // 1 рубль в копейках
+        Quantity: 1,
+        Amount: 1 * 100,
+        Vat: 20,
+        PaymentMethodType: 1,
+        PaymentObject: 1
+      }],
+      TaxationSystem: 2,
+      Email: email || subscription.email || undefined
+    };
+
+    // Чек для регулярных платежей
+    const recurrentPaymentReceipt = {
+      Items: [{
+        Label: 'Хостинг + сопровождение',
+        Price: SUBSCRIPTION_PRICE * 100, // 14900 копеек = 149₽
+        Quantity: 1,
+        Amount: SUBSCRIPTION_PRICE * 100,
+        Vat: 20,
+        PaymentMethodType: 1,
+        PaymentObject: 1
+      }],
+      TaxationSystem: 2,
+      Email: email || subscription.email || undefined
+    };
+
     const cloudPaymentsData = {
       Token: cardToken,
       AccountId: subscriptionId,
@@ -162,13 +196,14 @@ async function createAnonymousSubscriptionAfterAuth(req, res) {
       Amount: 1, // 1₽ for card binding
       Currency: 'RUB',
       RequireConfirmation: false,
-      StartDate: new Date(),
+      StartDate: now,
       TrialPeriod: TRIAL_DAYS,
+      CustomerReceipt: firstPaymentReceipt,
       CloudPayments: {
         recurrent: {
           interval: 'Month',
           period: 1,
-          amount: SUBSCRIPTION_PRICE * 100 // 14900 kopecks = 149₽
+          customerReceipt: recurrentPaymentReceipt
         }
       }
     };

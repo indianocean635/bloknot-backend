@@ -1775,21 +1775,20 @@
       // Clear form
       document.getElementById('subscriptionName').value = '';
       document.getElementById('subscriptionPhone').value = '+7';
-      // Add phone formatting
+      // Setup phone formatting
       const phoneInput = document.getElementById('subscriptionPhone');
-      phoneInput.addEventListener('input', formatSubscriptionPhone);
-      phoneInput.addEventListener('focus', function() {
-        if (this.value === '+7') {
-          this.select();
-        }
-      });
+      phoneInput.oninput = function(e) { formatSubscriptionPhone(e.target); };
+      phoneInput.onfocus = function(e) {
+        if (e.target.value === '+7') e.target.select();
+      };
     }
 
     function closeSubscriptionModal() {
       document.getElementById('subscriptionModal').classList.remove('active');
-      // Remove event listeners
+      // Remove event handlers
       const phoneInput = document.getElementById('subscriptionPhone');
-      phoneInput.removeEventListener('input', formatSubscriptionPhone);
+      phoneInput.oninput = null;
+      phoneInput.onfocus = null;
     }
 
     function formatSubscriptionPhone(input) {
