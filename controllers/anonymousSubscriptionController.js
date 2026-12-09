@@ -2,7 +2,7 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const TRIAL_DAYS = 5;
-const SUBSCRIPTION_PRICE = 149; // 149₽ per month
+const SUBSCRIPTION_PRICE = 340; // 340₽ per month
 
 // Create anonymous subscription payment
 async function createAnonymousSubscription(req, res) {
@@ -181,7 +181,7 @@ async function createAnonymousSubscriptionAfterAuth(req, res) {
     const recurrentPaymentReceipt = {
       Items: [{
         Label: 'Хостинг + сопровождение',
-        Price: SUBSCRIPTION_PRICE * 100, // 14900 копеек = 149₽ (for receipt)
+        Price: SUBSCRIPTION_PRICE * 100, // 34000 копеек = 340₽ (for receipt)
         Quantity: 1,
         Amount: SUBSCRIPTION_PRICE * 100,
         Vat: 20,
