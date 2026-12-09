@@ -10,8 +10,8 @@ async function createAnonymousSubscription(req, res) {
     const { name, company, phone, email, getDataOnly } = req.body;
 
     // Validation
-    if (!name || !phone) {
-      return res.status(400).json({ error: 'Name and phone are required' });
+    if (!name || !company || !phone) {
+      return res.status(400).json({ error: 'Name, company and phone are required' });
     }
 
     // Validate phone format (basic check)
@@ -35,7 +35,7 @@ async function createAnonymousSubscription(req, res) {
     const subscription = await prisma.anonymousSubscription.create({
       data: {
         name: name.trim(),
-        company: company ? company.trim() : null,
+        company: company.trim(),
         phone: phone.trim(),
         email: email ? email.trim() : null,
         plan: 'hosting_support',

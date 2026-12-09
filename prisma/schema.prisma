@@ -637,7 +637,7 @@ model ConsentEvent {
 model AnonymousSubscription {
     id                        String   @id @default(uuid())
     name                      String
-    company                   String?
+    company                   String
     phone                     String
     email                     String?
     plan                      String   @default("hosting_support") // hosting_support
