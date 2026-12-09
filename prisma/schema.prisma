@@ -637,10 +637,11 @@ model ConsentEvent {
 model AnonymousSubscription {
     id                        String   @id @default(uuid())
     name                      String
+    company                   String?
     phone                     String
     email                     String?
     plan                      String   @default("hosting_support") // hosting_support
-    amount                    Int      @default(14900) // in kopecks (149₽)
+    amount                    Int      @default(34000) // in kopecks (340₽)
     currency                  String   @default("RUB")
     status                    String   @default("pending") // pending, active, cancelled, expired
     cloudPaymentsSubscriptionId String? @unique

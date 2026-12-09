@@ -946,6 +946,10 @@
           <input type="text" id="subscriptionName" required placeholder="Ваше имя">
         </div>
         <div class="form-group">
+          <label>Название компании</label>
+          <input type="text" id="subscriptionCompany" placeholder="Название компании (необязательно)">
+        </div>
+        <div class="form-group">
           <label>Телефон *</label>
           <input type="tel" id="subscriptionPhone" required placeholder="+7 (___) ___-__-__" value="+7">
         </div>
@@ -1816,6 +1820,7 @@
 
     async function processSubscription() {
       const name = document.getElementById('subscriptionName').value.trim();
+      const company = document.getElementById('subscriptionCompany').value.trim();
       const phone = document.getElementById('subscriptionPhone').value.trim();
 
       // Validation
@@ -1850,6 +1855,7 @@
           },
           body: JSON.stringify({
             name: name,
+            company: company || null,
             phone: phone,
             email: null,
             getDataOnly: true

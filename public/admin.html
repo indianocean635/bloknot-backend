@@ -394,7 +394,7 @@
         <div class="actions" style="justify-content:space-between">
           <div>
             <div class="item-title">Хостинг и сопровождение</div>
-            <div class="item-meta">Анонимные подписки 149₽/мес</div>
+            <div class="item-meta">Анонимные подписки 340₽/мес</div>
           </div>
           <div class="actions">
             <button class="btn secondary" id="refreshAnonymousSubscriptionsBtn" type="button">Обновить</button>
@@ -405,12 +405,13 @@
           <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:13px">
             <thead>
               <tr>
-                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:20%">Имя</th>
-                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:20%">Телефон</th>
-                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Email</th>
-                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Статус</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Имя</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Компания</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Телефон</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:12%">Email</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:12%">Статус</th>
                 <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">CloudPayments ID</th>
-                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:15%">Дата создания</th>
+                <th style="text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); font-size:12px; width:16%">Дата создания</th>
               </tr>
             </thead>
             <tbody id="anonymousSubscriptionsTbody"></tbody>
@@ -799,13 +800,14 @@
         const tbody = document.getElementById('anonymousSubscriptionsTbody');
         
         if (!data.subscriptions || data.subscriptions.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#666;">Нет подписок</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="padding:20px; text-align:center; color:#666;">Нет подписок</td></tr>';
           return;
         }
         
         tbody.innerHTML = data.subscriptions.map(sub => `
           <tr>
             <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.name || '-')}</td>
+            <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.company || '-')}</td>
             <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.phone || '-')}</td>
             <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">${esc(sub.email || '-')}</td>
             <td style="padding:6px 8px; border-bottom:1px solid rgba(229,231,235,0.7); font-size:12px">

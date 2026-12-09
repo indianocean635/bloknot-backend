@@ -7,7 +7,7 @@ const SUBSCRIPTION_PRICE = 340; // 340₽ per month
 // Create anonymous subscription payment
 async function createAnonymousSubscription(req, res) {
   try {
-    const { name, phone, email, getDataOnly } = req.body;
+    const { name, company, phone, email, getDataOnly } = req.body;
 
     // Validation
     if (!name || !phone) {
@@ -35,6 +35,7 @@ async function createAnonymousSubscription(req, res) {
     const subscription = await prisma.anonymousSubscription.create({
       data: {
         name: name.trim(),
+        company: company ? company.trim() : null,
         phone: phone.trim(),
         email: email ? email.trim() : null,
         plan: 'hosting_support',
